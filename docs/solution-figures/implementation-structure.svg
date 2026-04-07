@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Content scaled 1.35x for slide readability; viewBox = original 1400x1020 * 1.35 -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1890 1377" width="1920" height="1390">
+  <title>Urban Mobility Intelligence - Implementation structure</title>
+  <desc>Code-level modules, classes, and key function call relationships.</desc>
+  <defs>
+    <marker id="a" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#37474f"/>
+    </marker>
+  </defs>
+  <g transform="scale(1.35)">
+  <rect width="1400" height="1020" fill="#fafafa"/>
+  <text x="700" y="32" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="bold" fill="#263238">Implementation Structure - Modules and Call Flow</text>
+  <text x="700" y="54" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#546e7a">Primary path: main.py run to run_pipeline to MobilityPipeline.run (1 Driver + 3 Workers)</text>
+
+  <rect x="40" y="75" width="320" height="95" rx="8" fill="#e3f2fd" stroke="#1565c0" stroke-width="2"/>
+  <text x="200" y="98" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="bold" fill="#0d47a1">main.py</text>
+  <text x="52" y="118" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#1565c0">cli.run to run_pipeline(config_path)</text>
+  <text x="52" y="134" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#546e7a">generate: scripts.generate_sample_data</text>
+  <text x="52" y="150" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#546e7a">benchmark: evaluation.benchmark + read_parquet(silver)</text>
+
+  <rect x="400" y="70" width="960" height="130" rx="8" fill="#e8f5e9" stroke="#2e7d32" stroke-width="2"/>
+  <text x="880" y="95" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="bold" fill="#1b5e20">src/pipeline.py</text>
+  <text x="412" y="115" font-family="Consolas, monospace" font-size="11" fill="#1b5e20">run_pipeline() to MobilityPipeline(config).run()</text>
+  <text x="412" y="132" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#2e7d32">run() control flow:</text>
+  <text x="412" y="148" font-family="Consolas, monospace" font-size="9" fill="#37474f">initialize() to run_ingestion() to run_cleaning() to run_enrichment() to</text>
+  <text x="412" y="164" font-family="Consolas, monospace" font-size="9" fill="#37474f">run_sessionization() and run_congestion_detection() to run_attribution() to</text>
+  <text x="412" y="180" font-family="Consolas, monospace" font-size="9" fill="#37474f">run_materialization() to run_visualization() to metrics.save()</text>
+
+  <line x1="362" y1="122" x2="398" y2="122" stroke="#37474f" stroke-width="2" marker-end="url(#a)"/>
+
+  <rect x="40" y="225" width="200" height="72" rx="6" fill="#fff8e1" stroke="#f9a825" stroke-width="1.5"/>
+  <text x="140" y="247" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="bold" fill="#e65100">initialize()</text>
+  <text x="48" y="265" font-family="Consolas, monospace" font-size="9" fill="#5d4037">get_spark_session()</text>
+  <text x="48" y="280" font-family="Segoe UI, Arial, sans-serif" font-size="8" fill="#78909c">utils/spark_session.py (3 workers)</text>
+
+  <rect x="260" y="225" width="220" height="72" rx="6" fill="#fff8e1" stroke="#f9a825" stroke-width="1.5"/>
+  <text x="370" y="247" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="bold" fill="#e65100">run_ingestion()</text>
+  <text x="268" y="265" font-family="Consolas, monospace" font-size="9" fill="#5d4037">parse_plt_files_batch()</text>
+  <text x="268" y="278" font-family="Consolas, monospace" font-size="9" fill="#5d4037">write_bronze()</text>
+  <text x="268" y="291" font-family="Segoe UI, Arial, sans-serif" font-size="8" fill="#78909c">ingestion/, storage/</text>
+
+  <rect x="500" y="225" width="220" height="72" rx="6" fill="#fff8e1" stroke="#f9a825" stroke-width="1.5"/>
+  <text x="610" y="247" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="bold" fill="#e65100">run_cleaning()</text>
+  <text x="508" y="270" font-family="Consolas, monospace" font-size="9" fill="#5d4037">clean_gps_data()</text>
+  <text x="508" y="283" font-family="Segoe UI, Arial, sans-serif" font-size="8" fill="#78909c">ingestion/cleaner.py</text>
+
+  <rect x="740" y="225" width="240" height="72" rx="6" fill="#fff8e1" stroke="#f9a825" stroke-width="1.5"/>
+  <text x="860" y="247" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="bold" fill="#e65100">run_enrichment()</text>
+  <text x="748" y="265" font-family="Consolas, monospace" font-size="9" fill="#5d4037">enrich_gps_data()</text>
+  <text x="748" y="278" font-family="Consolas, monospace" font-size="9" fill="#5d4037">write_silver(); cache()</text>
+  <text x="748" y="291" font-family="Segoe UI, Arial, sans-serif" font-size="8" fill="#78909c">ingestion/enrichment.py</text>
+
+  <rect x="1000" y="225" width="360" height="72" rx="6" fill="#eceff1" stroke="#607d8b" stroke-width="1.5"/>
+  <text x="1180" y="245" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="bold" fill="#37474f">Config and metrics</text>
+  <text x="1008" y="263" font-family="Consolas, monospace" font-size="9" fill="#455a64">load_config() - utils/config.py</text>
+  <text x="1008" y="277" font-family="Consolas, monospace" font-size="9" fill="#455a64">MetricsCollector - utils/metrics.py</text>
+  <text x="1008" y="291" font-family="Segoe UI, Arial, sans-serif" font-size="8" fill="#78909c">YAML to PipelineConfig dataclasses</text>
+
+  <rect x="40" y="325" width="420" height="100" rx="6" fill="#f3e5f5" stroke="#7b1fa2" stroke-width="1.5"/>
+  <text x="250" y="347" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="bold" fill="#4a148c">run_sessionization()</text>
+  <text x="48" y="367" font-family="Consolas, monospace" font-size="9" fill="#6a1b9a">sessionize_trips() to filter_valid_trips() to compute_trip_summaries()</text>
+  <text x="48" y="381" font-family="Consolas, monospace" font-size="9" fill="#6a1b9a">build_trip_funnel(compute_trip_summaries(sessionized))</text>
+  <text x="48" y="400" font-family="Segoe UI, Arial, sans-serif" font-size="8" fill="#78909c">analytics/sessionization.py</text>
+
+  <rect x="480" y="325" width="480" height="100" rx="6" fill="#f3e5f5" stroke="#7b1fa2" stroke-width="1.5"/>
+  <text x="720" y="347" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="bold" fill="#4a148c">run_congestion_detection()</text>
+  <text x="488" y="367" font-family="Consolas, monospace" font-size="9" fill="#6a1b9a">compute_grid_speed_stats() to detect_congestion()</text>
+  <text x="488" y="381" font-family="Consolas, monospace" font-size="9" fill="#6a1b9a">compute_rolling_baseline() to detect_anomalies()</text>
+  <text x="488" y="395" font-family="Consolas, monospace" font-size="9" fill="#6a1b9a">compute_congestion_summary()</text>
+  <text x="488" y="410" font-family="Segoe UI, Arial, sans-serif" font-size="8" fill="#78909c">analytics/congestion.py</text>
+
+  <rect x="980" y="325" width="380" height="100" rx="6" fill="#eceff1" stroke="#546e7a" stroke-width="1.5" stroke-dasharray="5 4"/>
+  <text x="1170" y="347" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="bold" fill="#37474f">run_attribution() optional</text>
+  <text x="988" y="367" font-family="Consolas, monospace" font-size="9" fill="#455a64">load_weather_data() / load_event_data()</text>
+  <text x="988" y="381" font-family="Consolas, monospace" font-size="9" fill="#455a64">attribute_weather() / attribute_events() to compute_attribution_summary()</text>
+  <text x="988" y="400" font-family="Segoe UI, Arial, sans-serif" font-size="8" fill="#78909c">analytics/attribution.py</text>
+
+  <rect x="40" y="455" width="1320" height="125" rx="6" fill="#fff8e1" stroke="#f9a825" stroke-width="1.5"/>
+  <text x="700" y="479" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="bold" fill="#e65100">run_materialization() to materialize_all() - materialization/gold_tables.py</text>
+  <text x="48" y="501" font-family="Consolas, monospace" font-size="8.5" fill="#5d4037">materialize_trip_summaries, trip_funnel, congestion_events, congestion_hourly, anomalies</text>
+  <text x="48" y="517" font-family="Consolas, monospace" font-size="8.5" fill="#5d4037">materialize_user_mobility_profiles, spatial_heatmap, materialize_attribution (if not None)</text>
+  <text x="48" y="537" font-family="Segoe UI, Arial, sans-serif" font-size="9" fill="#546e7a">Each calls write_gold() in storage/parquet_store.py</text>
+  <text x="48" y="557" font-family="Segoe UI, Arial, sans-serif" font-size="9" fill="#78909c">Inputs: trip_summaries, trip_funnel, congestion_df, congestion_summary, anomaly_df, silver_df, attribution_summary</text>
+
+  <rect x="40" y="605" width="640" height="85" rx="6" fill="#e8f5e9" stroke="#2e7d32" stroke-width="1.5"/>
+  <text x="360" y="627" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="bold" fill="#1b5e20">run_visualization()</text>
+  <text x="48" y="647" font-family="Consolas, monospace" font-size="9" fill="#2e7d32">generate_all_plots() to generate_html_report(plot_paths, metrics_summary)</text>
+  <text x="48" y="663" font-family="Segoe UI, Arial, sans-serif" font-size="8" fill="#78909c">visualization/dashboard.py</text>
+  <text x="48" y="681" font-family="Segoe UI, Arial, sans-serif" font-size="9" fill="#546e7a">Returns report path; run() then calls metrics.save()</text>
+
+  <rect x="700" y="605" width="660" height="85" rx="6" fill="#eceff1" stroke="#607d8b" stroke-width="1.5"/>
+  <text x="1030" y="627" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="bold" fill="#37474f">storage/ and geo</text>
+  <text x="708" y="647" font-family="Consolas, monospace" font-size="9" fill="#455a64">parquet_store: write_parquet, write_bronze, write_silver, write_gold, read_parquet</text>
+  <text x="708" y="663" font-family="Segoe UI, Arial, sans-serif" font-size="9" fill="#546e7a">utils/geo.py: haversine_udf, speed_kmh, assign_grid_cell (enrichment)</text>
+  <text x="708" y="681" font-family="Segoe UI, Arial, sans-serif" font-size="9" fill="#546e7a">finally: stop_spark_session(spark) -- shuts down all 3 worker executors</text>
+
+  <rect x="40" y="715" width="1320" height="100" rx="6" fill="#e1f5fe" stroke="#0277bd" stroke-width="1.5"/>
+  <text x="700" y="739" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="bold" fill="#01579b">evaluation/benchmark.py (main.py benchmark - not inside MobilityPipeline.run)</text>
+  <text x="48" y="761" font-family="Consolas, monospace" font-size="9" fill="#0277bd">read_parquet(silver) to benchmark_data_scaling, benchmark_partitioning, analyze_data_skew, save_benchmark_results</text>
+  <text x="48" y="779" font-family="Segoe UI, Arial, sans-serif" font-size="9" fill="#546e7a">Uses sessionize_trips, compute_trip_summaries, compute_grid_speed_stats, detect_congestion via nested run_analytics()</text>
+  <text x="48" y="799" font-family="Segoe UI, Arial, sans-serif" font-size="9" fill="#78909c">Separate entry path for performance experiments on existing Silver layer</text>
+
+  <rect x="40" y="835" width="1320" height="165" rx="8" fill="#ffffff" stroke="#bdbdbd" stroke-width="1"/>
+  <text x="700" y="858" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="bold" fill="#263238">Package map (src/) -- runs across 1 Driver + 3 Worker Nodes</text>
+  <text x="55" y="880" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#37474f">ingestion/: geolife_parser.py, cleaner.py, enrichment.py</text>
+  <text x="55" y="898" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#37474f">analytics/: sessionization.py, congestion.py, attribution.py</text>
+  <text x="55" y="916" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#37474f">materialization/gold_tables.py, visualization/dashboard.py, storage/parquet_store.py</text>
+  <text x="55" y="934" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#37474f">utils/: config.py, spark_session.py, metrics.py, geo.py, logging.py</text>
+  <text x="55" y="952" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#37474f">tests/test_pipeline.py, config/pipeline_config.yaml</text>
+  <text x="55" y="972" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#0d47a1">Runtime: master=local[3], 3 executor instances (1 core, 2 GB each), AQE enabled</text>
+  <text x="55" y="990" font-family="Segoe UI, Arial, sans-serif" font-size="9" fill="#78909c">Verify against pipeline.py after any refactor.</text>
+  </g>
+</svg>

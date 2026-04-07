@@ -1,0 +1,146 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Content scaled 1.35x for slide readability; viewBox = original 1280x980 * 1.35 -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1728 1323" width="1920" height="1472">
+  <title>Urban Mobility Intelligence - System Architecture</title>
+  <desc>End-to-end data flow: inputs, Spark ETL (Bronze/Silver), analytics, Gold, outputs.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#37474f"/>
+    </marker>
+    <marker id="arrow-dashed" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#78909c"/>
+    </marker>
+  </defs>
+  <g transform="scale(1.35)">
+  <rect width="1280" height="980" fill="#fafafa"/>
+  <text x="640" y="36" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="bold" fill="#263238">Urban Mobility Intelligence - System Architecture</text>
+  <text x="640" y="58" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#546e7a">Inputs to Medallion ETL (Spark) to Analytics to Gold storage to Reports and metrics</text>
+
+  <rect x="40" y="85" width="280" height="130" rx="8" fill="#e3f2fd" stroke="#1565c0" stroke-width="2"/>
+  <text x="180" y="108" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="bold" fill="#0d47a1">INPUTS</text>
+  <text x="55" y="132" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#1565c0">- GeoLife .plt files (data/raw/.../Trajectory/)</text>
+  <text x="55" y="150" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#1565c0">- Optional: weather.csv, events.csv (data/raw/)</text>
+  <text x="55" y="168" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#1565c0">- pipeline_config.yaml (Spark, paths, regions)</text>
+  <text x="55" y="186" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#546e7a">User ID from directory path; regions from config</text>
+
+  <rect x="380" y="95" width="200" height="100" rx="8" fill="#e8f5e9" stroke="#2e7d32" stroke-width="2"/>
+  <text x="480" y="118" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="bold" fill="#1b5e20">1. Ingestion</text>
+  <text x="390" y="142" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#2e7d32">parse_plt_files_batch()</text>
+  <text x="390" y="158" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#2e7d32">Schema + timestamps</text>
+  <text x="390" y="180" font-family="Segoe UI, Arial, sans-serif" font-size="9" fill="#546e7a">Spark DataFrame (GPS points)</text>
+
+  <line x1="320" y1="145" x2="378" y2="145" stroke="#37474f" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="325" y="138" font-family="Segoe UI, Arial, sans-serif" font-size="9" fill="#546e7a">read</text>
+
+  <rect x="640" y="95" width="200" height="100" rx="8" fill="#fff8e1" stroke="#f9a825" stroke-width="2"/>
+  <text x="740" y="118" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="bold" fill="#f57f17">BRONZE (Parquet)</text>
+  <text x="650" y="142" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#5d4037">write_bronze()</text>
+  <text x="650" y="158" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#5d4037">data/bronze/</text>
+  <text x="650" y="180" font-family="Segoe UI, Arial, sans-serif" font-size="9" fill="#546e7a">partitionBy: user_id</text>
+
+  <line x1="582" y1="145" x2="638" y2="145" stroke="#37474f" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <rect x="380" y="230" width="200" height="110" rx="8" fill="#e8f5e9" stroke="#2e7d32" stroke-width="2"/>
+  <text x="480" y="253" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="bold" fill="#1b5e20">2. Cleaning</text>
+  <text x="390" y="275" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#2e7d32">clean_gps_data()</text>
+  <text x="390" y="291" font-family="Segoe UI, Arial, sans-serif" font-size="9" fill="#546e7a">bounds, dedup, altitude</text>
+  <text x="390" y="312" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="bold" fill="#1b5e20">3. Enrichment</text>
+  <text x="390" y="328" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#2e7d32">enrich_gps_data() - speed, grid, time, region</text>
+
+  <line x1="740" y1="195" x2="740" y2="218" stroke="#37474f" stroke-width="2"/>
+  <line x1="740" y1="218" x2="480" y2="218" stroke="#37474f" stroke-width="2"/>
+  <line x1="480" y1="218" x2="480" y2="228" stroke="#37474f" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="490" y="210" font-family="Segoe UI, Arial, sans-serif" font-size="9" fill="#546e7a">Bronze DF to clean</text>
+
+  <rect x="640" y="230" width="200" height="110" rx="8" fill="#fff8e1" stroke="#f9a825" stroke-width="2"/>
+  <text x="740" y="253" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="bold" fill="#f57f17">SILVER (Parquet)</text>
+  <text x="650" y="275" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#5d4037">write_silver() + cache()</text>
+  <text x="650" y="291" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#5d4037">data/silver/</text>
+  <text x="650" y="312" font-family="Segoe UI, Arial, sans-serif" font-size="9" fill="#546e7a">partitionBy: date, user_id</text>
+
+  <line x1="582" y1="275" x2="638" y2="275" stroke="#37474f" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <rect x="900" y="230" width="340" height="110" rx="8" fill="#f3e5f5" stroke="#7b1fa2" stroke-width="2"/>
+  <text x="1070" y="253" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="bold" fill="#4a148c">4-5. Analytics (cached Silver)</text>
+  <text x="910" y="275" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#6a1b9a">Sessionization: sessionize to trips, funnel</text>
+  <text x="910" y="293" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#6a1b9a">Congestion: grid stats, anomalies, summary</text>
+  <text x="910" y="318" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#6a1b9a">Parallel branches on same Silver DataFrame</text>
+
+  <line x1="842" y1="275" x2="898" y2="275" stroke="#37474f" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <rect x="380" y="375" width="460" height="85" rx="8" fill="#eceff1" stroke="#546e7a" stroke-width="2" stroke-dasharray="6 4"/>
+  <text x="610" y="400" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="bold" fill="#37474f">6. Attribution (optional)</text>
+  <text x="390" y="422" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#455a64">load_weather / load_event - attribute - compute_attribution_summary</text>
+  <text x="390" y="440" font-family="Segoe UI, Arial, sans-serif" font-size="9" fill="#78909c">Skipped if no weather.csv and no events.csv</text>
+
+  <line x1="1070" y1="340" x2="1070" y2="360" stroke="#78909c" stroke-width="1.5" stroke-dasharray="4 3"/>
+  <line x1="1070" y1="360" x2="610" y2="360" stroke="#78909c" stroke-width="1.5" stroke-dasharray="4 3"/>
+  <line x1="610" y1="360" x2="610" y2="373" stroke="#78909c" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#arrow-dashed)"/>
+
+  <line x1="180" y1="215" x2="180" y2="400" stroke="#78909c" stroke-width="1.5" stroke-dasharray="4 3"/>
+  <line x1="180" y1="400" x2="378" y2="400" stroke="#78909c" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#arrow-dashed)"/>
+  <text x="185" y="310" font-family="Segoe UI, Arial, sans-serif" font-size="9" fill="#78909c">optional CSVs</text>
+
+  <rect x="380" y="490" width="460" height="100" rx="8" fill="#fff8e1" stroke="#f9a825" stroke-width="2"/>
+  <text x="610" y="515" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="bold" fill="#f57f17">7. Materialization - GOLD (Parquet)</text>
+  <text x="390" y="538" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#5d4037">materialize_all() - trip_summaries, congestion_events,</text>
+  <text x="390" y="554" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#5d4037">anomalies, hourly, funnel, profiles, heatmap, attribution</text>
+  <text x="390" y="575" font-family="Segoe UI, Arial, sans-serif" font-size="9" fill="#546e7a">data/gold/ - partitioned by date where applicable</text>
+
+  <line x1="610" y1="460" x2="610" y2="488" stroke="#37474f" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="1070" y1="340" x2="1070" y2="480" stroke="#37474f" stroke-width="2"/>
+  <line x1="1070" y1="480" x2="842" y2="480" stroke="#37474f" stroke-width="2"/>
+  <line x1="842" y1="480" x2="842" y2="530" stroke="#37474f" stroke-width="2"/>
+  <line x1="842" y1="530" x2="842" y2="540" stroke="#37474f" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <rect x="900" y="490" width="340" height="100" rx="8" fill="#e8f5e9" stroke="#2e7d32" stroke-width="2"/>
+  <text x="1070" y="515" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="bold" fill="#1b5e20">8. Visualization</text>
+  <text x="910" y="538" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#2e7d32">generate_all_plots() - PNG dashboards</text>
+  <text x="910" y="556" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#2e7d32">generate_html_report() - charts + metrics</text>
+
+  <line x1="842" y1="540" x2="898" y2="540" stroke="#37474f" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <rect x="380" y="630" width="860" height="110" rx="8" fill="#fce4ec" stroke="#c2185b" stroke-width="2"/>
+  <text x="810" y="655" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="bold" fill="#880e4f">OUTPUTS</text>
+  <text x="395" y="678" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#ad1457">- data/gold/* - queryable Parquet tables</text>
+  <text x="395" y="696" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#ad1457">- output/dashboards/*.png - chart assets</text>
+  <text x="395" y="714" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#ad1457">- output/reports/report.html - HTML report</text>
+  <text x="395" y="732" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#ad1457">- output/reports/metrics_*.json - stage timing</text>
+
+  <line x1="610" y1="590" x2="610" y2="625" stroke="#37474f" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="1070" y1="590" x2="1070" y2="625" stroke="#37474f" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <rect x="40" y="780" width="1200" height="190" rx="8" fill="#eceff1" stroke="#455a64" stroke-width="1.5"/>
+  <text x="640" y="805" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="bold" fill="#263238">Spark Cluster: 1 Driver + 3 Worker Nodes (local[3])</text>
+
+  <rect x="80" y="820" width="180" height="70" rx="6" fill="#bbdefb" stroke="#1565c0" stroke-width="1.5"/>
+  <text x="170" y="842" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="bold" fill="#0d47a1">Driver</text>
+  <text x="170" y="858" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9" fill="#1565c0">MobilityPipeline.run()</text>
+  <text x="170" y="873" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9" fill="#1565c0">MetricsCollector</text>
+
+  <rect x="320" y="820" width="180" height="70" rx="6" fill="#c8e6c9" stroke="#2e7d32" stroke-width="1.5"/>
+  <text x="410" y="842" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="bold" fill="#1b5e20">Worker 1</text>
+  <text x="410" y="858" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9" fill="#2e7d32">Executor (1 core, 2 GB)</text>
+  <text x="410" y="873" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9" fill="#2e7d32">shuffle + tasks</text>
+
+  <rect x="560" y="820" width="180" height="70" rx="6" fill="#c8e6c9" stroke="#2e7d32" stroke-width="1.5"/>
+  <text x="650" y="842" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="bold" fill="#1b5e20">Worker 2</text>
+  <text x="650" y="858" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9" fill="#2e7d32">Executor (1 core, 2 GB)</text>
+  <text x="650" y="873" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9" fill="#2e7d32">shuffle + tasks</text>
+
+  <rect x="800" y="820" width="180" height="70" rx="6" fill="#c8e6c9" stroke="#2e7d32" stroke-width="1.5"/>
+  <text x="890" y="842" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="bold" fill="#1b5e20">Worker 3</text>
+  <text x="890" y="858" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9" fill="#2e7d32">Executor (1 core, 2 GB)</text>
+  <text x="890" y="873" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9" fill="#2e7d32">shuffle + tasks</text>
+
+  <line x1="260" y1="855" x2="318" y2="855" stroke="#37474f" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <line x1="260" y1="855" x2="318" y2="855" stroke="#37474f" stroke-width="1.5"/>
+  <line x1="500" y1="855" x2="558" y2="855" stroke="#37474f" stroke-width="1.5"/>
+  <line x1="740" y1="855" x2="798" y2="855" stroke="#37474f" stroke-width="1.5"/>
+
+  <text x="80" y="910" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#546e7a">- DataFrames in memory across workers; Bronze/Silver/Gold persisted as Parquet on shared filesystem</text>
+  <text x="80" y="928" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#546e7a">- Silver cached across executors for parallel analytics; AQE handles coalescing and skew</text>
+  <text x="80" y="946" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#546e7a">- Configurable: change master to spark://, yarn, or k8s:// for cluster deployment</text>
+  <text x="80" y="960" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#546e7a">- End of run: MetricsCollector.save(), stop_spark_session()</text>
+  </g>
+</svg>

@@ -45,7 +45,12 @@ def _configure_hadoop_home() -> None:
 
 
 def get_spark_session(config: SparkConfig) -> SparkSession:
-    """Create or retrieve a SparkSession with the given configuration."""
+    """
+    Create or retrieve a SparkSession with the given configuration.
+
+    Supports local multi-worker mode (e.g. local[3] for 3 worker threads)
+    as well as cluster deployments (spark://, yarn, k8s://).
+    """
     _configure_python_env()
     _configure_hadoop_home()
 
@@ -63,7 +68,27 @@ def get_spark_session(config: SparkConfig) -> SparkSession:
             .config("spark.executor.extraJavaOptions", "-Dio.nativeio.enabled=false")
         )
 
-    return builder.getOrCreate()
+    session = builder.getOrCreate()
+
+    worker_count = _extract_worker_count(config.master)
+    logger.info(
+        f"Spark session ready: master={config.master}, "
+        f"workers={worker_count}, "
+        f"parallelism={session.sparkContext.defaultParallelism}"
+    )
+    return session
+
+
+def _extract_worker_count(master: str) -> str:
+    """Parse worker count from master URL for logging."""
+    if master.startswith("local["):
+        cores = master.replace("local[", "").replace("]", "")
+        return f"{cores} local thread(s)"
+    if master.startswith("spark://"):
+        return "standalone cluster"
+    if master == "yarn":
+        return "YARN cluster"
+    return master
 
 
 def stop_spark_session(spark: SparkSession) -> None:
